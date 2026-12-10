@@ -29,6 +29,9 @@ class Team {
         int getTies () const { return ties; }
 };
 
+// function prototypes
+void displayTeams(const vector<Team>& teams);
+
 int main() {
     // create vector to store softball teams and records
     vector<Team> teams;
@@ -72,7 +75,7 @@ int main() {
         // process selection
         switch (menuChoice) {
             case 1: {
-                cout << "Coming Soon" << endl;
+                displayTeams(teams);
                 break;
             }
             case 2: {
@@ -103,4 +106,30 @@ int main() {
                 cout << "\nInvalid choice. Try again." << endl;
         }
     }while (menuChoice != 7);
+
+    return 0;
+}
+
+// function definitions
+void displayTeams(const vector<Team>& teams) {
+    // display formated columns headings
+    cout << "\n======== REGISTERED TEAMS ========" << endl;
+    cout << left << setw(8) << "ID"
+         << setw(16) << "Name";
+    cout << right << setw(8) << "Wins"
+         << setw(8) << "Losses"
+         << setw(8) << "Ties" << endl;
+    cout << string(48, '-') << endl;
+
+    // iterate through the vector and display each team's info
+    for (const Team& team : teams) {
+        cout << left << setw(8) << team.getId()
+             << setw(16) << team.getName();
+        cout << right << setw(8) << team.getWins()
+             << setw(8) << team.getLosses()
+             << setw(8) << team.getTies() << endl;
+    }
+
+    cout << string(48, '-') << endl;
+    cout << "Total number of teams: " << teams.size() << endl;
 }
