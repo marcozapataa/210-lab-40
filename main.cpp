@@ -53,4 +53,54 @@ int main() {
 
     // display the number of teams loaded
     cout << "Successfully loaded " << teams.size() << " teams." << endl;
+
+    int menuChoice = 0;
+
+    do {
+        // display menu and get user input
+        cout << "\n====== SOFTBALL LEAGUE MANAGER ======" << endl;
+        cout << "1. Display all teams" << endl;
+        cout << "2. Search for a team" << endl;
+        cout << "3. Schedule a game" << endl;
+        cout << "4. Display upcoming games" << endl;
+        cout << "5. Record next game results" << endl;
+        cout << "6. Display league standings" << endl;
+        cout << "7. Exit" << endl;
+        cout << "Enter choice > ";
+        cin >> menuChoice;
+
+        // process selection
+        switch (menuChoice) {
+            case 1: {
+                cout << "Coming Soon" << endl;
+                break;
+            }
+            case 2: {
+                cout << "Coming Soon" << endl;
+                break;
+            }
+            case 3: {
+                cout << "Coming Soon" << endl;
+                break;
+            }
+            case 4: {
+                cout << "Coming Soon" << endl;
+                break;
+            }
+            case 5: {
+                cout << "Coming Soon" << endl;
+                break;
+            }
+            case 6: {
+                cout << "Coming Soon" << endl;
+                break;
+            }
+            case 7: {
+                cout << "\nThank you for using our Softball League Manager!" << endl;
+                break;
+            }
+            default:
+                cout << "\nInvalid choice. Try again." << endl;
+        }
+    }while (menuChoice != 7);
 }
