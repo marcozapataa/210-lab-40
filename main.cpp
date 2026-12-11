@@ -3,6 +3,9 @@
 #include <fstream>
 #include <vector>
 #include <iomanip>
+#include <map>
+#include <list>
+#include <queue>
 using namespace std;
 
 class Team {
@@ -31,6 +34,7 @@ class Team {
 
 // function prototypes
 void displayTeams(const vector<Team>& teams);
+int gen_hash_index(int id);
 
 int main() {
     // create vector to store softball teams and records
@@ -132,4 +136,8 @@ void displayTeams(const vector<Team>& teams) {
 
     cout << string(48, '-') << endl;
     cout << "Total number of teams: " << teams.size() << endl;
+}
+
+int gen_hash_index(int id) {
+    return id % 10;
 }
