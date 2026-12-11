@@ -35,10 +35,14 @@ class Team {
 // function prototypes
 void displayTeams(const vector<Team>& teams);
 int gen_hash_index(int id);
+int findTeamIndex(const vector<Team>& teams, 
+                  const map<int, list<int> >& teamLookup,
+                  int id);
 
 int main() {
     // create vector to store softball teams and records
     vector<Team> teams;
+    map<int, list<int> > teamLookup;
 
     // open data file and check for errors
     ifstream inputFile("data.txt");
@@ -83,7 +87,23 @@ int main() {
                 break;
             }
             case 2: {
-                cout << "Coming Soon" << endl;
+                int searchId;
+
+                cout << "Enter team ID: ";
+                cin >> searchId;
+
+                int index = findTeamIndex(teams, teamLookup, searchId);
+
+                if (index == -1) {
+                    cout << "Team not found." << endl;
+                } else {
+                    cout << "\n====== TEAM INFORMATION ======" << endl;
+                    cout << "ID: " << teams[index].getId() << endl;
+                    cout << "Name: " << teams[index].getName() << endl;
+                    cout << "Wins: " << teams[index].getWins() << endl;
+                    cout << "Losses: " << teams[index].getLosses() << endl;
+                    cout << "Ties: " << teams[index].getTies() << endl;
+                }
                 break;
             }
             case 3: {
@@ -140,4 +160,21 @@ void displayTeams(const vector<Team>& teams) {
 
 int gen_hash_index(int id) {
     return id % 10;
+}
+
+int findTeamIndex(const vector<Team>& teams, 
+                  const map<int, list<int> >& teamLookup,
+                  int id) {
+    int hashIndex = gen_hash_index(id);
+
+    auto it = teamLookup.find(hashIndex);
+
+    if (it != teamLookup.end()) {
+        for (int teamIndex : it->second) {
+            if (teams[teamIndex].getId() == id) {
+                return teamIndex;
+            }
+        }
+    }
+    return -1;
 }
