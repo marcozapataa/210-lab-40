@@ -32,17 +32,28 @@ class Team {
         int getTies () const { return ties; }
 };
 
+struct Game {
+    int homeTeamId;
+    int awayTeamId;
+};
+
 // function prototypes
 void displayTeams(const vector<Team>& teams);
 int gen_hash_index(int id);
 int findTeamIndex(const vector<Team>& teams, 
                   const map<int, list<int> >& teamLookup,
                   int id);
-
+void scheduleGame(const vector<Team>& teams, 
+                  const map<int, list<int> >& teamLookup,
+                  queue<Game>& upcomingGames);
+void displayUpcomingGames(const vector<Team>& teams, 
+                          const map<int, list<int> >& teamLookup,
+                          queue<Game>& upcomingGames);
 int main() {
     // create vector to store softball teams and records
     vector<Team> teams;
     map<int, list<int> > teamLookup;
+    queue<Game> upcomingGames;
 
     // open data file and check for errors
     ifstream inputFile("data.txt");
@@ -177,4 +188,42 @@ int findTeamIndex(const vector<Team>& teams,
         }
     }
     return -1;
+}
+
+void scheduleGame(const vector<Team>& teams, 
+                  const map<int, list<int> >& teamLookup,
+                  queue<Game>& upcomingGames) {
+    int homeId, awayId;
+
+    cout << "Enter home team ID: ";
+    cin >> homeId;
+
+    cout << "Enter away team ID: ";
+    cin >> awayId;
+
+    int homeIndex = findTeamIndex(teams, teamLookup, homeId);
+    int awayIndex = findTeamIndex(teams, teamLookup, awayId);
+
+    // verify both teams exist
+    if (homeIndex == -1 || awayIndex == -1) {
+        cout << "Invalid team ID." << endl;
+        return;
+    }
+    
+    // prevent a team from playing itself
+    if (homeId == awayId) {
+        cout << "A team can't play itself." << endl;
+        return;
+    }
+
+    // create and insert game into the queue
+    Game game;
+    game.homeTeamId = homeId;
+    game.awayTeamId = awayId;
+
+    upcomingGames.push(game);
+
+    cout << "\nGame successfully scheduled!" << endl;
+    cout << teams[awayIndex].getName() << " vs "
+         << teams[homeIndex].getName() << endl;
 }
