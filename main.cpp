@@ -30,6 +30,10 @@ class Team {
         int getWins() const { return wins; }
         int getLosses() const { return losses; }
         int getTies () const { return ties; }
+
+        void addWin() { wins++; }
+        void addLoss() { losses++; }
+        void addTie() { ties++; }
 };
 
 struct Game {
@@ -48,7 +52,10 @@ void scheduleGame(const vector<Team>& teams,
                   queue<Game>& upcomingGames);
 void displayUpcomingGames(const vector<Team>& teams, 
                           const map<int, list<int> >& teamLookup,
-                          queue<Game>& upcomingGames);
+                          queue<Game> upcomingGames);
+void recordGameResult(vector<Team>& teams,
+                      const map<int, list<int> >& teamLookup,
+                      queue<Game>& upcomingGames);
 int main() {
     // create vector to store softball teams and records
     vector<Team> teams;
@@ -70,6 +77,11 @@ int main() {
     while (inputFile >> name >> id >> wins >> losses >> ties) {
         Team team(name, id, wins, losses, ties);
         teams.push_back(team);
+
+        // calculate hash index and store the team's vector index
+        int hashIndex = gen_hash_index(id);
+        int teamIndex = teams.size() - 1;
+        teamLookup[hashIndex].push_back(teamIndex);
     }
     inputFile.close();
 
@@ -118,15 +130,15 @@ int main() {
                 break;
             }
             case 3: {
-                cout << "Coming Soon" << endl;
+                scheduleGame(teams, teamLookup, upcomingGames);
                 break;
             }
             case 4: {
-                cout << "Coming Soon" << endl;
+                displayUpcomingGames(teams, teamLookup, upcomingGames);
                 break;
             }
             case 5: {
-                cout << "Coming Soon" << endl;
+                recordGameResult(teams, teamLookup, upcomingGames);
                 break;
             }
             case 6: {
@@ -193,6 +205,7 @@ int findTeamIndex(const vector<Team>& teams,
 void scheduleGame(const vector<Team>& teams, 
                   const map<int, list<int> >& teamLookup,
                   queue<Game>& upcomingGames) {
+    
     int homeId, awayId;
 
     cout << "Enter home team ID: ";
@@ -226,4 +239,94 @@ void scheduleGame(const vector<Team>& teams,
     cout << "\nGame successfully scheduled!" << endl;
     cout << teams[awayIndex].getName() << " vs "
          << teams[homeIndex].getName() << endl;
+}
+
+void displayUpcomingGames(const vector<Team>& teams, 
+                          const map<int, list<int> >& teamLookup,
+                          queue<Game> upcomingGames) {
+    
+    if (upcomingGames.empty()) {
+        cout << "No upcoming games scheduled." << endl;
+        return;
+    }
+
+    cout << "\n========== UPCOMING GAMES ==========" << endl;
+
+    int gameNumber = 1;
+
+    while (!upcomingGames.empty()) {
+        Game game = upcomingGames.front();
+
+        int homeIndex = findTeamIndex(teams, teamLookup, game.homeTeamId);
+        int awayIndex = findTeamIndex(teams, teamLookup, game.awayTeamId);
+
+        cout << "Game " << gameNumber << ": "
+             << teams[awayIndex].getName() << " vs "
+             << teams[homeIndex].getName() << endl;
+
+             upcomingGames.pop();
+             gameNumber++;
+    }
+
+    cout << string(40, '-') << endl;
+    cout << "Total upcoming games: " << gameNumber - 1 << endl;
+}
+
+// Record the result of the next scheduled game
+void recordGameResult(vector<Team>& teams,
+                      const map<int, list<int> >& teamLookup,
+                      queue<Game>& upcomingGames) {
+
+    // Check if there are any scheduled games
+    if (upcomingGames.empty()) {
+        cout << "No upcoming games scheduled." << endl;
+        return;
+    }
+
+    // Retrieve the next scheduled game
+    Game game = upcomingGames.front();
+
+    int homeIndex = findTeamIndex(teams, teamLookup, game.homeTeamId);
+    int awayIndex = findTeamIndex(teams, teamLookup, game.awayTeamId);
+
+    cout << "\n===== RECORD GAME RESULT =====" << endl;
+    cout << teams[awayIndex].getName() << " vs. "
+         << teams[homeIndex].getName() << endl;
+
+    int homeScore, awayScore;
+
+    cout << "Enter " << teams[homeIndex].getName() << " score: ";
+    cin >> homeScore;
+
+    cout << "Enter " << teams[awayIndex].getName() << " score: ";
+    cin >> awayScore;
+
+    // Prevent negative scores
+    if (homeScore < 0 || awayScore < 0) {
+        cout << "Scores cannot be negative." << endl;
+        return;
+    }
+
+    // Determine the result and update team records
+    if (homeScore > awayScore) {
+        teams[homeIndex].addWin();
+        teams[awayIndex].addLoss();
+
+        cout << teams[homeIndex].getName() << " wins!" << endl;
+    } else if (awayScore > homeScore) {
+        teams[awayIndex].addWin();
+        teams[homeIndex].addLoss();
+
+        cout << teams[awayIndex].getName() << " wins!" << endl;
+    } else {
+        teams[homeIndex].addTie();
+        teams[awayIndex].addTie();
+
+        cout << "The game ended in a tie." << endl;
+    }
+
+    // Remove the completed game from the queue
+    upcomingGames.pop();
+
+    cout << "Game result successfully recorded!" << endl;
 }
