@@ -29,7 +29,7 @@ class Team {
         int getId() const { return id; }
         int getWins() const { return wins; }
         int getLosses() const { return losses; }
-        int getTies () const { return ties; }
+        int getTies() const { return ties; }
 
         void addWin() { wins++; }
         void addLoss() { losses++; }
@@ -89,7 +89,7 @@ void displayStandings(const vector<Team>& teams);
 int main() {
     // store all teams and records
     vector<Team> teams;
-    // hash table that maps indices to team vector indices
+    // hash table that maps hash indices to team vector indices
     map<int, list<int> > teamLookup;
     // store scheduled games in FIFO order
     queue<Game> upcomingGames;
@@ -137,7 +137,7 @@ int main() {
 
         // check for valid menu input
         if (cin.fail()) {
-            if(cin.eof()) {
+            if (cin.eof()) {
                 break;
             }
 
@@ -206,14 +206,14 @@ int main() {
             default:
                 cout << "\nInvalid choice. Try again." << endl;
         }
-    }while (menuChoice != 7);
+    } while (menuChoice != 7);
 
     return 0;
 }
 
 // function definitions
 void displayTeams(const vector<Team>& teams) {
-    // display formated columns headings
+    // display formatted column headings
     cout << "\n======== REGISTERED TEAMS ========" << endl;
     cout << left << setw(8) << "ID"
          << setw(16) << "Name";
@@ -247,12 +247,14 @@ int findTeamIndex(const vector<Team>& teams,
     auto it = teamLookup.find(hashIndex);
 
     if (it != teamLookup.end()) {
+        // search bucket for matching team ID, multiple teams may share same hash index
         for (int teamIndex : it->second) {
             if (teams[teamIndex].getId() == id) {
                 return teamIndex;
             }
         }
     }
+    // return -1 if requested team doesn't exist
     return -1;
 }
 
@@ -279,7 +281,7 @@ void scheduleGame(const vector<Team>& teams,
     cin >> awayId;
 
     // validate away team ID input
-     if (cin.fail()) {
+    if (cin.fail()) {
         if (!cin.eof()) {
             cin.clear();
             cin.ignore(1000, '\n');
@@ -315,6 +317,7 @@ void scheduleGame(const vector<Team>& teams,
          << teams[homeIndex].getName() << endl;
 }
 
+// pass the queue by value so displaying games doesn't remove them from the original queue
 void displayUpcomingGames(const vector<Team>& teams, 
                           const map<int, list<int> >& teamLookup,
                           queue<Game> upcomingGames) {
@@ -338,8 +341,8 @@ void displayUpcomingGames(const vector<Team>& teams,
              << teams[awayIndex].getName() << " vs "
              << teams[homeIndex].getName() << endl;
 
-             upcomingGames.pop();
-             gameNumber++;
+        upcomingGames.pop();
+        gameNumber++;
     }
 
     cout << string(40, '-') << endl;
@@ -373,7 +376,7 @@ void recordGameResult(vector<Team>& teams,
     cin >> homeScore;
 
     // validate home score input
-     if (cin.fail()) {
+    if (cin.fail()) {
         if (!cin.eof()) {
             cin.clear();
             cin.ignore(1000, '\n');
@@ -386,7 +389,7 @@ void recordGameResult(vector<Team>& teams,
     cin >> awayScore;
 
     // validate away score input
-     if (cin.fail()) {
+    if (cin.fail()) {
         if (!cin.eof()) {
             cin.clear();
             cin.ignore(1000, '\n');
@@ -425,7 +428,9 @@ void recordGameResult(vector<Team>& teams,
     cout << "Game result successfully recorded!" << endl;
 }
 
+// rank and display teams using a priority queue
 void displayStandings(const vector<Team>& teams) {
+    // rebuild priority queue using most recent records
     priority_queue<Team> standings;
 
     // insert all teams into the priority queue
@@ -455,7 +460,7 @@ void displayStandings(const vector<Team>& teams) {
              << setw(16) << team.getName()
              << right << setw(6) << team.getWins()
              << setw(8) << team.getLosses()
-             << setw(16) << team.getTies()
+             << setw(6) << team.getTies()
              << setw(9) << fixed << setprecision(2)
              << team.getWinPercentage() * 100 << "%" << endl;
 
