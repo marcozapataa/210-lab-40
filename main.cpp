@@ -61,6 +61,7 @@ class Team {
         }
 };
 
+// represents a scheduled game using IDs of both teams
 struct Game {
     int homeTeamId;
     int awayTeamId;
@@ -68,6 +69,7 @@ struct Game {
 
 // function prototypes
 void displayTeams(const vector<Team>& teams);
+// generate hash index for positive team IDs
 int gen_hash_index(int id);
 int findTeamIndex(const vector<Team>& teams, 
                   const map<int, list<int> >& teamLookup,
@@ -85,9 +87,11 @@ void displayStandings(const vector<Team>& teams);
 
 
 int main() {
-    // create vector to store softball teams and records
+    // store all teams and records
     vector<Team> teams;
+    // hash table that maps indices to team vector indices
     map<int, list<int> > teamLookup;
+    // store scheduled games in FIFO order
     queue<Game> upcomingGames;
 
     // open data file and check for errors
@@ -154,6 +158,16 @@ int main() {
 
                 cout << "Enter team ID: ";
                 cin >> searchId;
+
+                // check for invalid team ID input
+                if (cin.fail()) {
+                    if (!cin.eof()) {
+                        cin.clear();
+                        cin.ignore(1000, '\n');
+                    }
+                    cout << "\nInvalid input. Enter a number." << endl;
+                    break;
+                }
 
                 int index = findTeamIndex(teams, teamLookup, searchId);
 
@@ -251,8 +265,28 @@ void scheduleGame(const vector<Team>& teams,
     cout << "Enter home team ID: ";
     cin >> homeId;
 
+    // validate home team ID input
+    if (cin.fail()) {
+        if (!cin.eof()) {
+            cin.clear();
+            cin.ignore(1000, '\n');
+        }
+        cout << "Invalid input. Enter a number." << endl;
+        return;
+    }
+
     cout << "Enter away team ID: ";
     cin >> awayId;
+
+    // validate away team ID input
+     if (cin.fail()) {
+        if (!cin.eof()) {
+            cin.clear();
+            cin.ignore(1000, '\n');
+        }
+        cout << "Invalid input. Enter a number." << endl;
+        return;
+    }
 
     int homeIndex = findTeamIndex(teams, teamLookup, homeId);
     int awayIndex = findTeamIndex(teams, teamLookup, awayId);
@@ -338,8 +372,28 @@ void recordGameResult(vector<Team>& teams,
     cout << "Enter " << teams[homeIndex].getName() << " score: ";
     cin >> homeScore;
 
+    // validate home score input
+     if (cin.fail()) {
+        if (!cin.eof()) {
+            cin.clear();
+            cin.ignore(1000, '\n');
+        }
+        cout << "Invalid input. Enter a number." << endl;
+        return;
+    }
+
     cout << "Enter " << teams[awayIndex].getName() << " score: ";
     cin >> awayScore;
+
+    // validate away score input
+     if (cin.fail()) {
+        if (!cin.eof()) {
+            cin.clear();
+            cin.ignore(1000, '\n');
+        }
+        cout << "Invalid input. Enter a number." << endl;
+        return;
+    }
 
     // Prevent negative scores
     if (homeScore < 0 || awayScore < 0) {
