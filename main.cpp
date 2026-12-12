@@ -81,7 +81,7 @@ void displayUpcomingGames(const vector<Team>& teams,
 void recordGameResult(vector<Team>& teams,
                       const map<int, list<int> >& teamLookup,
                       queue<Game>& upcomingGames);
-void dipslayStandings(const vector<Team>& teams);
+void displayStandings(const vector<Team>& teams);
 
 
 int main() {
@@ -131,6 +131,18 @@ int main() {
         cout << "Enter choice > ";
         cin >> menuChoice;
 
+        // check for valid menu input
+        if (cin.fail()) {
+            if(cin.eof()) {
+                break;
+            }
+
+            cin.clear();
+            cin.ignore(1000, '\n');
+            cout << "\nInvalid input. Enter a number." << endl;
+            continue;
+        }
+
         // process selection
         switch (menuChoice) {
             case 1: {
@@ -170,7 +182,7 @@ int main() {
                 break;
             }
             case 6: {
-                cout << "Coming Soon" << endl;
+                displayStandings(teams);
                 break;
             }
             case 7: {
@@ -379,11 +391,22 @@ void displayStandings(const vector<Team>& teams) {
 
     cout << string(60, '-') << endl;
 
-    int rank = 1
+    int rank = 1;
 
     while (!standings.empty()) {
         Team team = standings.top();
 
         cout << left << setw(6) << rank
+             << setw(8) << team.getId()
+             << setw(16) << team.getName()
+             << right << setw(6) << team.getWins()
+             << setw(8) << team.getLosses()
+             << setw(16) << team.getTies()
+             << setw(9) << fixed << setprecision(2)
+             << team.getWinPercentage() * 100 << "%" << endl;
+
+        standings.pop();
+        rank++;
     }
+    cout << string(60, '-') << endl;
 }
