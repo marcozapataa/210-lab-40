@@ -45,6 +45,20 @@ class Team {
 
             return (wins + 0.5 * ties) / totalGames;
         }
+
+        // define team ranking for priority queue
+        // rank by winning percentage, then wins, then lowest team ID
+        bool operator<(const Team &other) const {
+            if (getWinPercentage() != other.getWinPercentage()) {
+                return getWinPercentage() < other.getWinPercentage();
+            }
+
+            if (wins != other.wins) {
+                return wins < other.wins;
+            }
+
+            return id > other.id;
+        }
 };
 
 struct Game {
@@ -67,6 +81,9 @@ void displayUpcomingGames(const vector<Team>& teams,
 void recordGameResult(vector<Team>& teams,
                       const map<int, list<int> >& teamLookup,
                       queue<Game>& upcomingGames);
+void dipslayStandings(const vector<Team>& teams);
+
+
 int main() {
     // create vector to store softball teams and records
     vector<Team> teams;
@@ -340,4 +357,33 @@ void recordGameResult(vector<Team>& teams,
     upcomingGames.pop();
 
     cout << "Game result successfully recorded!" << endl;
+}
+
+void displayStandings(const vector<Team>& teams) {
+    priority_queue<Team> standings;
+
+    // insert all teams into the priority queue
+    for (const Team& team : teams) {
+        standings.push(team);
+    }
+
+    cout << "\n========= LEAGUE STANDINGS ==========" << endl;
+
+    cout << left << setw(6) << "Rank"
+         << setw(8) << "ID"
+         << setw(16) << "Name"
+         << right << setw(6) << "Wins"
+         << setw(8) << "Losses"
+         << setw(6) << "Ties"
+         << setw(10) << "Win %" << endl;
+
+    cout << string(60, '-') << endl;
+
+    int rank = 1
+
+    while (!standings.empty()) {
+        Team team = standings.top();
+
+        cout << left << setw(6) << rank
+    }
 }
