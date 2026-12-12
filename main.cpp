@@ -34,6 +34,17 @@ class Team {
         void addWin() { wins++; }
         void addLoss() { losses++; }
         void addTie() { ties++; }
+
+        // calculate win percentage (each tie as half a win)
+        double getWinPercentage() const {
+            int totalGames = wins + losses + ties;
+
+            if (totalGames == 0) {
+                return 0.0;
+            }
+
+            return (wins + 0.5 * ties) / totalGames;
+        }
 };
 
 struct Game {
